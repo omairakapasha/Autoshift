@@ -10,12 +10,13 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "electron-dev": "npm run rebuild:electron && concurrently \"npm start\" \"wait-on http://localhost:3000 && electron .\"",
-    "electron-pack": "npm run build && electron-builder build --win --publish never",
-    "rebuild:electron": "electron-builder install-app-deps",
+    "electron-pack": "npm run rebuild:electron && npm run build && electron-builder build --win --publish never",
+    "rebuild:electron": "electron-rebuild -o better-sqlite3",
     "rebuild:node": "npm rebuild better-sqlite3",
-    "test:db": "jest --config jest.electron.config.js"
+    "test:db": "npm run rebuild:node && jest --config jest.electron.config.js"
   },
   "build": {
+    "npmRebuild": false,
     "appId": "com.autoshift.showroom",
     "productName": "AutoShift",
     "files": [
@@ -31,6 +32,15 @@
       "target": "nsis",
       "icon": "public/favicon.ico"
     },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AutoShift",
+      "include": "electron/installer.nsh"
+    },
     "asarUnpack": [
       "**/node_modules/better-sqlite3/**"
     ]
@@ -41,7 +51,7 @@
     "showroom",
     "management"
   ],
-  "author": "",
+  "author": "Omair",
   "license": "ISC",
   "dependencies": {
     "@langchain/core": "^0.2.0",
@@ -67,6 +77,7 @@
     "electron-builder": "^26.8.1",
     "fake-indexeddb": "^6.2.5",
     "jest": "^30.3.0",
+    "node-pre-gyp": "^0.17.0",
     "wait-on": "^9.0.5"
   },
   "browserslist": {
